@@ -108,3 +108,74 @@ Trong JavaScript, chỉ có duy nhất **8 giá trị** dưới đây được c
 * **Sửa lại:**
 ```javascript
 var greeting = `Xin chào ${name}! Bạn ${age} tuổi.`;
+```
+# PHẦN C — SUY LUẬN (20 điểm)
+
+## Câu C1 (10đ) — Debug JavaScript
+
+Qua quá trình rà soát và phân tích mã nguồn, em đã tìm ra chính xác **6 lỗi** (bao gồm cả lỗi cú pháp, lỗi logic và lỗi bất đồng bộ ẩn). Dưới đây là danh sách chi tiết:
+
+### 1. Danh sách 6 lỗi, giải thích và cách sửa
+
+❌ Lỗi 1: Thiếu dấu chấm phẩy và dấu đóng hàm (Cú pháp)
+* **Vị trí:** Dòng cuối cùng của hàm `return giaSauGiam}`.
+* **Giải thích:** Thiếu dấu chấm phẩy `;` chốt câu lệnh và viết dính liền dấu đóng ngoặc nhọn `}` mà không xuống dòng, khiến code bị rối, không chuẩn convention.
+* **Cách sửa:** Sửa thành:
+  ```javascript
+  return giaSauGiam;
+  }
+
+#### ❌ Lỗi 2: Sai toán tử trong câu lệnh điều kiện if (Lỗi Logic cực nặng)
+Vị trí: if (giaSauGiam = 0)
+
+Giải thích: Dấu = là toán tử gán giá trị chứ không phải so sánh. Câu lệnh này sẽ vô tình gán biến giaSauGiam bằng 0, và điều kiện if (0) luôn luôn bị tính là Falsy (không bao giờ chạy vào bên trong console.log).
+
+Cách sửa: Đổi sang toán tử so sánh nghiêm ngặt ===:
+
+JavaScript
+if (giaSauGiam === 0)
+
+#### ❌ Lỗi 3: Truyền sai kiểu dữ liệu đầu vào (Data Type Error)
+Vị trí: const gia = tinhGiaGiamGia("100000", 20)
+
+Giải thích: Tham số giaBan yêu cầu một kiểu số (Number) để tính toán, nhưng ở đây lại truyền vào một chuỗi "100000" (String). Dù JavaScript có cơ chế ép kiểu ngầm định giúp phép tính nhân chia chạy được, đây vẫn là một bad-practice (thói quen xấu) dễ gây lỗi toán học.
+
+Cách sửa: Truyền vào kiểu số chuẩn chỉnh:
+```
+JavaScript
+const gia = tinhGiaGiamGia(100000, 20);
+```
+#### ❌ Lỗi 4: Không nhất quán trong việc khai báo biến (var vs let)
+Vị trí: var giamGia = ... và let giaSauGiam = ... ngay phía dưới.
+
+Giải thích: Sử dụng đan xen cả var (cũ) và let (mới) trong cùng một khối hàm thể hiện sự thiếu đồng bộ và không tuân thủ chuẩn ES6 hiện đại.
+
+Cách sửa: Chuyển toàn bộ sang dùng let hoặc const:
+```
+JavaScript
+let giamGia = (giaBan * phanTramGiam) / 100;
+```
+#### ❌ Lỗi 5: Thiếu dấu chấm phẩy ; ở các câu lệnh test
+Vị trí: Phía cuối các dòng gọi hàm và vòng lặp for.
+
+Giải thích: JavaScript cho phép bỏ dấu ; nhưng việc thiếu nhất quán (dòng có dòng không) rất dễ gây lỗi ghép dòng (ASI) khi nén code sau này.
+
+Cách sửa: Thêm dấu ; vào cuối tất cả các câu lệnh đơn lẻ.
+
+####❌ Lỗi 6: Lỗi "Ẩn" cực kỳ kinh điển về var và Bất đồng bộ trong vòng lặp for
+Vị trí: ```javascript
+for (var i = 0; i < 5; i++) {
+setTimeout(function() { console.log("Item " + i) }, 1000)
+}
+
+Giải thích (Tại sao lại lỗi?): * Biến i được khai báo bằng var nên nó có phạm vi hàm (Function Scope) hoặc toàn cục (Global Scope), chứ không bị giới hạn trong mỗi lần lặp.
+
+Hàm setTimeout là một tác vụ bất đồng bộ, nó sẽ chờ đúng 1000ms (1 giây) sau mới chạy. Trong lúc nó đang chờ, vòng lặp for bằng xung nhịp CPU cực nhanh đã chạy vèo một phát xong luôn và tăng biến i lên đến giá trị 5.
+
+Khi hết 1 giây, cả 5 hàm setTimeout đồng loạt thức dậy và cùng nhìn vào biến i chung (lúc này đã bằng 5). Kết quả in ra màn hình sẽ bị lỗi thành: Item 5 xuất hiện liên tiếp 5 lần, chứ không phải từ Item 0 đến Item 4 như mong muốn.
+
+Cách sửa: Thay thế var bằng let. Biến let có phạm vi khối (Block Scope). Mỗi lần vòng lặp chạy, JavaScript sẽ tạo ra một "bản sao" biến i độc lập nằm riêng trong phân vùng bộ nhớ của lượt lặp đó. Khi 1 giây trôi qua, các hàm setTimeout gọi lại sẽ tìm đúng giá trị i được "chụp lại" tại thời điểm tương ứng.
+```
+JavaScript
+for (let i = 0; i < 5; i++) { ... }
+```
